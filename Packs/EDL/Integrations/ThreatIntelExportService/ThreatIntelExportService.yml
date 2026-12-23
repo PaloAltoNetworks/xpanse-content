@@ -1,0 +1,251 @@
+category: Data Enrichment & Threat Intelligence
+provider: Palo Alto Networks
+sectionorder:
+- Connect
+- Collect
+commonfields:
+  id: Threat Intel Export Service
+  version: -1
+configuration:
+- additionalinfo: 'An XTI filter tree that selects the indicators. Use a single "AND" or "OR" connector holding conditions of the form {"SEARCH_FIELD": ..., "SEARCH_TYPE": ..., "SEARCH_VALUE": ...}. For example, active malicious IPs: {"AND": [{"SEARCH_FIELD": "type", "SEARCH_TYPE": "EQ", "SEARCH_VALUE": "ip"}, {"SEARCH_FIELD": "verdict", "SEARCH_TYPE": "EQ", "SEARCH_VALUE": "VERDICT_040_MALICIOUS"}]}. PAN-OS (text) requires exactly one type condition (ip, domain or url). For CSV and JSON, if empty, all active indicators are exported. See the integration documentation for the supported fields.'
+  display: XTI Filter (JSON)
+  name: xti_filter
+  type: 12
+  section: Collect
+  advanced: false
+  required: false
+- additionalinfo: The format of the exported list.
+  defaultvalue: PAN-OS (text)
+  display: Outbound Format
+  name: format
+  options:
+  - PAN-OS (text)
+  - CSV
+  - JSON
+  type: 15
+  section: Collect
+  advanced: true
+  required: false
+- additionalinfo: 'For use with JSON and CSV formats - XTI indicator fields to export (comma separated list), for example value,type,verdict,tags,geo.country. If given the value ''all'' - all XTI fields are exported, including geo, file_attributes and associations. If left empty - only value and type are exported.'
+  display: Exported Fields
+  name: fields_filter
+  type: 0
+  section: Collect
+  advanced: true
+  required: false
+- additionalinfo: Maximum number of items in the list, from 1 to 150,000.
+  defaultvalue: '2500'
+  display: List Size
+  name: edl_size
+  required: false
+  type: 0
+  section: Collect
+- additionalinfo: How often to refresh the list, as <number> <unit> (e.g., 5 minutes, 12 hours, 7 days, 3 months, 1 year). The minimum is 5 minutes.
+  defaultvalue: 1 hour
+  display: Refresh Rate
+  name: cache_refresh_rate
+  type: 0
+  section: Collect
+  advanced: true
+  required: false
+- additionalinfo: By default the list uses the username and password set on the External Dynamic List Integration page (Settings > Configurations > Integrations). To require a different credential for this instance, click "Select from vault" and choose a saved credential.
+  display: Credentials
+  name: credentials
+  type: 9
+  section: Connect
+  required: false
+  hiddenusername: true
+  hiddenpassword: true
+- additionalinfo: The TTL for 404 responses in the cache.
+  defaultvalue: 1m
+  display: Cache 404 TTL
+  name: cache_404_ttl
+  type: 0
+  section: Connect
+  advanced: true
+  required: false
+- additionalinfo: The default TTL for responses in the cache.
+  defaultvalue: 1m
+  display: Cache Default TTL
+  name: cache_default_ttl
+  type: 0
+  section: Connect
+  advanced: true
+  required: false
+- additionalinfo: Runs the service on this port. An unused port is generated automatically when the instance is saved.
+  display: Listen Port
+  name: longRunningPort
+  type: 0
+  section: Connect
+  required: false
+  hidden: true
+- additionalinfo: If selected, the comment "# Empty List" is returned when XTI returns no indicators.
+  defaultvalue: 'true'
+  display: Add comment to empty list
+  name: add_comment_if_empty
+  type: 8
+  section: Collect
+  advanced: true
+  required: false
+- additionalinfo: If selected, ports in URLs are removed. For example, 'www.example.com:9999/path' becomes 'www.example.com/path'.
+  defaultvalue: 'true'
+  display: Strip ports from URLs
+  name: url_port_stripping
+  type: 8
+  section: Collect
+  advanced: true
+  required: false
+- additionalinfo: If selected, strips the protocol from URLs (http/https).
+  defaultvalue: 'true'
+  display: Strip protocols from URLs
+  name: url_protocol_stripping
+  type: 8
+  section: Collect
+  advanced: true
+  required: false
+- additionalinfo: If selected, URLs are truncated to no more than 254 characters.
+  defaultvalue: 'false'
+  display: Truncate URL length
+  name: url_truncate
+  type: 8
+  section: Collect
+  advanced: true
+  required: false
+- display: Enforce ASCII only
+  name: enforce_ascii
+  type: 8
+  additionalinfo: For use with PAN-OS (text) format - if selected, entries that are not ASCII are dropped.
+  section: Collect
+  advanced: true
+  required: false
+  defaultvalue: 'false'
+- display: Prepend string to list
+  name: prepend_string
+  type: 12
+  additionalinfo: For use with PAN-OS (text) format - String to add to beginning of published list. Supports newline characters (\n).
+  section: Collect
+  advanced: true
+  required: false
+- display: Append string to list
+  name: append_string
+  type: 12
+  additionalinfo: For use with PAN-OS (text) format - String to add to end of published list. Supports newline characters (\n).
+  section: Collect
+  advanced: true
+  required: false
+- additionalinfo: 'For use with PAN-OS (text) format - collapse method for IPs (none, range, CIDR).'
+  defaultvalue: Don't Collapse
+  display: 'IP Collapsing'
+  name: collapse_ips
+  type: 15
+  section: Collect
+  advanced: true
+  required: false
+  options:
+  - Don't Collapse
+  - To CIDRS
+  - To Ranges
+- additionalinfo: For use with PAN-OS (text) format - if selected, any URL entry that is not compliant with PAN-OS URL format is dropped instead of rewritten.
+  display: "PAN-OS: drop invalid URL entries"
+  name: drop_invalids
+  type: 8
+  required: false
+  section: Collect
+  advanced: true
+- additionalinfo: If selected, CSV format appears in a textual webpage instead of initiating a file download.
+  display: "Show CSV format as Text"
+  name: csv_text
+  type: 8
+  section: Collect
+  advanced: true
+  required: false
+- defaultvalue: 'true'
+  display: Long Running Instance
+  name: longRunning
+  type: 8
+  section: Connect
+  required: false
+  hidden: true
+- display: NGINX Global Directives
+  name: nginx_global_directives
+  type: 0
+  section: Connect
+  required: false
+  additionalinfo: 'NGINX global directives to be passed on the command line using the -g option. Each directive should end with `;`. For example: `worker_processes 4; timer_resolution 100ms;`. Advanced configuration to be used only if instructed by Support.'
+  advanced: true
+- additionalinfo: 'NGINX server configuration to be used instead of the default NGINX_SERVER_CONF used in the integration code. Advanced configuration to be used only if instructed by Support.'
+  display: NGINX Server Conf
+  name: nginx_server_conf
+  type: 12
+  section: Connect
+  advanced: true
+  required: false
+- additionalinfo: NGINX read timeout in seconds. Each XTI page request times out after 120 seconds, so keep this value above that.
+  display: NGINX Read Timeout
+  name: timeout
+  type: 0
+  section: Connect
+  advanced: true
+  required: false
+- display: Extensive Logging
+  name: extensive_logging
+  type: 8
+  additionalinfo: Writes additional data to the logs, including the XTI request bodies and response statuses. Use only when directed by Support.
+  section: Connect
+  advanced: true
+  required: false
+  defaultvalue: 'false'
+description: Use the Threat Intel Export Service integration to provide an endpoint with a list of XTI indicators that firewalls and other products can pull.
+display: Threat Intel Export Service
+hideengines: true
+name: Threat Intel Export Service
+script:
+  commands:
+  - name: threat-intel-export-xti-search
+    arguments:
+    - defaultValue: '10'
+      description: The maximum number of indicators to return.
+      name: limit
+    description: Fetches indicators from XTI with the instance's XTI Filter (JSON). Use it to check the filter and what the list will contain.
+    outputs:
+    - contextPath: ThreatIntelExportService.XTIIndicator.id
+      description: The XTI indicator ID.
+      type: String
+    - contextPath: ThreatIntelExportService.XTIIndicator.value
+      description: The indicator value.
+      type: String
+    - contextPath: ThreatIntelExportService.XTIIndicator.type
+      description: The XTI indicator type (ip, domain, url, filehash_sha256).
+      type: String
+    - contextPath: ThreatIntelExportService.XTIIndicator.verdict
+      description: The indicator verdict.
+      type: String
+    - contextPath: ThreatIntelExportService.XTIIndicator.expiration_status
+      description: The indicator expiration status (active or expired).
+      type: String
+    - contextPath: ThreatIntelExportService.XTIIndicator.modified_on
+      description: When the indicator was last modified.
+      type: Date
+    - contextPath: ThreatIntelExportService.XTIIndicator.sources
+      description: The indicator sources.
+      type: Unknown
+    - contextPath: ThreatIntelExportService.XTIIndicator.tags
+      description: The indicator tags.
+      type: Unknown
+    - contextPath: ThreatIntelExportService.XTIIndicator.tlp
+      description: The indicator TLP.
+      type: String
+  dockerimage: demisto/flask-nginx:1.30.8.15388726
+  longRunning: true
+  longRunningPort: true
+  script: '-'
+  subtype: python3
+  type: python
+tests:
+- No tests (auto formatted)
+fromversion: 8.17.0
+marketplaces:
+- platform
+supportedModules:
+- xti
+excludefromtightlycoupled: true
